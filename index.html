@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Скелелаз</title>
+<meta name="claude:search" content="Меню гри про скелелаза, що лізе на гору. Стрибаєш по випадкових каменях угору й збираєш лічильник; є меню, вміння та магазин рукавичок. Endless vertical climbing game.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%}
+body{font-family:Rubik,system-ui,sans-serif;background:#7ec3e6;color:#1d2b3a;overflow:hidden}
+main{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.ui{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:70px 24px 28px}
+h1{font-size:clamp(40px,13vw,60px);font-weight:800;color:#fff;text-shadow:0 4px 0 #1d2b3a}
+.buttons{margin-top:auto;width:min(100%,280px);display:grid;gap:14px}
+button{font:800 22px Rubik,system-ui,sans-serif;border:3px solid #1d2b3a;border-radius:16px;padding:14px;cursor:pointer;color:#1d2b3a;box-shadow:0 6px 0 #1d2b3a}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #1d2b3a}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.shop{background:#ffd24a}
+.play{background:#f0553a;color:#fff;font-size:32px;padding:18px}
+.panel{position:absolute;inset:0;background:#1d2b3acc;display:grid;place-items:center;padding:24px}
+.panel[hidden]{display:none}
+.box{max-height:100%;overflow:auto;background:#fff;border-radius:20px;padding:24px;width:100%;max-width:300px;text-align:center;display:grid;gap:18px}
+.box button{background:#ffd24a}
+.skills{background:#8fe0a8}
+.worlds{background:#b9a7ff}
+li button,.box li button{font-size:14px;padding:6px 10px;box-shadow:0 3px 0 #1d2b3a}
+li small{display:block;font-weight:500}
+.nightonly{display:none}
+.night .nightonly{display:inline}
+.night{background:linear-gradient(#070b24 10%,#33407f 70%)}
+.night [fill="#fff3b0"]{fill:#f4f1ff;filter:drop-shadow(0 0 18px #bcc8ff)}
+.night [fill="#8aa6bd"]{fill:#27315f}
+.night [fill="#6b5b53"]{fill:#1c2146}
+.night [fill="#53463f"]{fill:#141833}
+.night [fill="#fff"]{fill:#b9c6ff}
+.night [fill="#4e8a4a"]{fill:#17343a}
+.night [stroke="#1d2b3a"]{stroke:#080a18}
+.flame{animation:fl .5s infinite alternate;transform-origin:205px 600px}
+@keyframes fl{to{transform:scale(.9,1.15)}}
+@media(prefers-reduced-motion:reduce){.flame{animation:none}}
+.count{position:absolute;top:12px;right:12px;background:#fff;border:3px solid #1d2b3a;border-radius:99px;padding:6px 14px;font-weight:800;z-index:1}
+.panel{z-index:2}
+#game{position:absolute;inset:0;width:100%;height:100%;background:#7ec3e6;touch-action:none;cursor:pointer}
+#menu{position:absolute;top:12px;left:12px;font-size:16px;padding:6px 14px;background:#fff}
+#game[hidden],#menu[hidden],.ui[hidden]{display:none}
+ul{list-style:none;padding:0;display:grid;gap:10px;text-align:left}
+li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:2px solid #1d2b3a;border-radius:12px;padding:12px}
+li span{color:#4a5a6a;font-size:14px;text-align:right}
+h1{animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(8px)}}
+.box{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.night .nightonly path[stroke-width="5"]{animation:tw 1.5s infinite alternate}
+@keyframes tw{to{opacity:.3}}
+@media(prefers-reduced-motion:reduce){h1,.box,.flame,.night .nightonly path{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="75" cy="190" r="38" fill="#fff3b0"/>
+  <g class="nightonly"><circle cx="91" cy="178" r="32" fill="#10173a"/><path d="M30 90h.1M150 60h.1M205 140h.1M360 80h.1M250 40h.1M170 240h.1M40 300h.1M215 320h.1M375 170h.1M120 130h.1" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M300 60v18M291 69h18M60 260v12M54 266h12" stroke="#fff3c4" stroke-width="2"/></g>
+  <path d="M0 520 90 360 190 540Z" fill="#8aa6bd"/>
+  <path d="M90 800 300 150 400 260V800Z" fill="#6b5b53"/>
+  <path d="M300 150 400 260V800H320L345 480Z" fill="#53463f"/>
+  <path d="M300 150 265 258 292 240 312 270 335 235 368 262 356 212Z" fill="#fff"/>
+  <path d="M0 570Q200 520 400 580V800H0Z" fill="#4e8a4a"/>
+  <g stroke="#1d2b3a" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M112 520 100 580M128 520 142 580" stroke-width="13"/>
+    <path d="M120 465V520" stroke="#f0553a" stroke-width="32"/>
+    <path d="M105 468 88 515M135 468 152 515" stroke-width="10"/>
+  </g>
+  <circle cx="120" cy="428" r="21" fill="#f2bd94"/>
+  <path d="M98 425Q100 400 120 401T142 425Z" fill="#ffd24a"/>
+  <circle class="glove" cx="88" cy="515" r="8"/><circle class="glove" cx="152" cy="515" r="8"/>
+  <circle cx="113" cy="432" r="2.5"/><circle cx="127" cy="432" r="2.5"/>
+  <g class="nightonly"><ellipse cx="205" cy="598" rx="85" ry="28" fill="#ff9d3c" opacity=".25"/><path d="M180 592 230 608M230 592 180 608" stroke="#6a3d22" stroke-width="9" stroke-linecap="round"/><g class="flame"><path d="M185 598Q182 570 205 540Q230 575 225 598Z" fill="#ff7a2f"/><path d="M195 598Q194 580 206 565Q219 584 215 598Z" fill="#ffd24a"/></g></g>
+</svg>
+<div class="ui">
+  <button id="admin" aria-label="Адмін-панель" style="position:absolute;top:12px;left:12px;font-size:14px;padding:5px 9px;background:#fff;box-shadow:0 3px 0 #1d2b3a">⚙️</button>
+  <h1>Скелелаз</h1>
+  <div class="buttons">
+    <button class="worlds" id="worlds">Світи</button>
+    <button class="shop" id="shop">Магазин</button>
+    <button class="play" id="play">Грати</button>
+  </div>
+</div>
+<canvas id="game" hidden aria-label="Торкніться місця, куди стрибнути"></canvas>
+<button id="menu" hidden>Меню</button>
+<div class="count">🪨 <span id="stones">0</span></div>
+<div class="panel" id="panel" hidden>
+  <div class="box" role="dialog" aria-labelledby="t">
+    <h2 id="t"></h2>
+    <div id="m"></div>
+    <button id="back">Назад</button>
+  </div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const list=rows=>'<ul>'+rows.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')+'</ul>';
+function open(title,msg){$('t').textContent=title;$('m').innerHTML=msg;$('panel').hidden=false;$('back').focus()}
+const GL={sport:['Спортивні','Основні',0,'#2f6fde'],cotton:['Бавовняні','+2 камені за зацеп',100,'#f4efe2',2],gold:['Золоті','+10 каменів за зацеп',350,'#ffd21f',10],diamond:['Алмазні','+20 каменів за зацеп',500,'#5ee7f2',20],lamp:['Зацеписті','Видно в темряві, +5 с, +20 каменів',750,'#3a3a3a',20]};
+let s={own:['sport'],use:'sport',world:1,grabs:0};
+try{Object.assign(s,JSON.parse(localStorage.getItem('save')))}catch(e){}
+function save(){
+  try{localStorage.setItem('save',JSON.stringify(s));localStorage.setItem('stones',stones)}catch(e){}
+  $('stones').textContent=stones;
+  document.querySelector('main').classList.toggle('night',s.world==2);
+  document.querySelectorAll('.glove').forEach(g=>g.setAttribute('fill',GL[s.use][3]));
+}
+function openShop(){
+  open('Магазин',list(Object.entries(GL).map(([id,[name,info,price]])=>[`🧤 ${name}<small>${info}</small>`,
+    s.use==id?'Одягнені':`<button onclick="pick('${id}')" ${!s.own.includes(id)&&stones<price?'disabled style="opacity:.5"':''}>${s.own.includes(id)?'Одягнути':'🪨 '+price}</button>`])));
+}
+function pick(id){
+  if(!s.own.includes(id)){if(stones<GL[id][2])return;stones-=GL[id][2];s.own.push(id)}
+  s.use=id;save();openShop();
+}
+function openWorlds(){
+  open('Світи',list([[1,'Звичайний'],[2,'Нічний']].map(([n,name])=>[`${name}<small>${n==1?'Золоті камені':'Зацепи: '+Math.min(s.grabs,1000)+' / 1000'}</small>`,
+    s.world==n?'Обраний':n==2&&s.grabs<1000?'🔒':`<button onclick="s.world=${n};save();openWorlds()">Обрати</button>`])));
+}
+function openAdmin(msg=''){
+  open('Адмін-панель',list([
+    ['+1000 каменів','stones+=1000'],
+    ['Усі рукавички','s.own=Object.keys(GL)'],
+    ['Відкрити нічний світ','s.grabs=Math.max(s.grabs,1000)']
+  ].map(([name,code])=>[name,`<button onclick="${code};save();openAdmin('Готово')">OK</button>`]))+`<p>${msg}</p>`);
+}
+$('admin').onclick=()=>open('Пароль','<input id="pw" type="password" inputmode="numeric" aria-label="Пароль" style="width:100%;font-size:22px;padding:10px;text-align:center;user-select:text;-webkit-user-select:text"><p id="err"></p><button onclick="login()">Увійти</button>');
+function login(){if($('pw').value==='2711')openAdmin();else $('err').textContent='Неправильний пароль'}
+$('shop').onclick=openShop;
+$('worlds').onclick=openWorlds;
+const cv=$('game'),c=cv.getContext('2d'),G=1100;
+let stones=0,W,H,rocks,p,cam,raf=0,last;
+try{stones=+localStorage.getItem('stones')||0}catch(e){}
+const limit=()=>s.use=='lamp'?15:10;
+function addRocks(){
+  while(rocks[rocks.length-1].y>cam-200){
+    const a=rocks[rocks.length-1];
+    let x=a.x+(Math.random()*300-150);
+    if(x<40||x>W-40)x=2*a.x-x;
+    rocks.push({x:Math.max(40,Math.min(W-40,x)),y:a.y-80-Math.random()*70,gold:Math.random()<.05});
+    const r=rocks[rocks.length-1];r.ice=s.world==1&&!r.gold&&Math.random()<.15;
+  }
+}
+function start(){
+  cancelAnimationFrame(raf);
+  $('panel').hidden=true;
+  document.querySelector('.ui').hidden=true;
+  cv.hidden=$('menu').hidden=false;
+  W=cv.clientWidth;H=cv.clientHeight;
+  const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  rocks=[{x:W/2,y:H*.65}];cam=0;addRocks();
+  p={x:W/2,y:H*.65,vx:0,vy:0,on:0,top:0,left:limit()-(s.world==2?5:0),rest:1};
+  last=performance.now();raf=requestAnimationFrame(loop);
+}
+function line(w,col,...q){c.lineWidth=w;c.strokeStyle=col;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.stroke()}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function draw(){
+  const n=s.world==2;
+  c.fillStyle=n?'#2c2f4a':'#6b5b53';c.fillRect(0,0,W,H);
+  for(let i=0;i<30;i++)dot((i*137)%W,((i*211-cam*.6)%(H+40)+H+40)%(H+40)-20,5+i%9,n?'#232640':'#5d4e47');
+  c.lineCap='round';
+  for(const r of rocks){const y=r.y-cam;line(20,'#3d322d',r.x-18,y+6,r.x+18,y+6);line(14,r.gold?(n?'#5a3f55':'#ffd21f'):r.ice?'#bdefff':'#b9a99c',r.x-20,y,r.x+20,y);if(r.gold){const k=n?'#d8a8ff':'#fff';dot(r.x-12,y-3,3,k);dot(r.x+16,y-10,2,k)}}
+  const x=p.x,y=p.y-cam;
+  line(8,'#1d2b3a',x-12,y,x-14,y+30);line(8,'#1d2b3a',x+12,y,x+14,y+30);
+  const sw=p.on===null?0:Math.sin(performance.now()/300)*6,sp=p.on===null?14:0;
+  line(10,'#1d2b3a',x-5,y+55,x-12-sp+sw,y+80-sp);line(10,'#1d2b3a',x+5,y+55,x+12+sp+sw,y+80-sp);
+  line(24,'#f0553a',x,y+32,x,y+52);
+  dot(x,y+13,13,'#f2bd94');dot(x,y+6,9,'#ffd24a');
+  for(const gx of[x-12,x+12]){dot(gx,y,7,GL[s.use][3]);if(s.use=='lamp')dot(gx,y-2,3,'#fff27a')}
+  if(n){
+    const g=c.createRadialGradient(x,y,50,x,y,s.use=='lamp'?420:150);
+    g.addColorStop(0,'rgba(5,5,20,0)');g.addColorStop(1,s.use=='lamp'?'rgba(5,5,20,.5)':'rgba(5,5,20,.97)');
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+  }
+  const f=p.fx,a=f?(performance.now()-f.t)/700:1;
+  if(a<1){
+    c.globalAlpha=1-a;
+    for(let k=0;k<8;k++)dot(f.x+Math.cos(k*.8)*45*a,f.y-cam+Math.sin(k*.8)*45*a,4,'#ffe27a');
+    c.fillStyle='#fff';c.font='800 22px Rubik,sans-serif';c.textAlign='center';c.fillText('+'+f.n,f.x,f.y-cam-20-45*a);
+    c.globalAlpha=1;
+  }
+  if(n||(p.on!==null&&rocks[p.on].ice)){
+    c.fillStyle='#fff';c.font='800 24px Rubik,sans-serif';c.textAlign='center';c.fillText('⏱ '+Math.max(0,Math.ceil(p.left)),W/2,40);
+  }
+}
+function loop(t){
+  const dt=Math.min((t-last)/1000,.025);last=t;
+  p.rest-=dt;
+  if(p.on!==null&&(s.world==2||rocks[p.on].ice)&&p.rest<0&&(p.left-=dt*4)<=0){p.from=p.on;p.on=null;p.slip=true;p.vx=p.vy=0}
+  if(p.on===null){
+    p.vy+=G*dt;p.x=Math.max(15,Math.min(W-15,p.x+p.vx*dt));p.y+=p.vy*dt;
+    const i=p.slip?-1:rocks.findIndex((r,i)=>i!==p.from&&Math.hypot(r.x-p.x,r.y-p.y)<30);
+    if(i>=0){
+      p.on=i;p.left=limit()-(rocks[i].ice||s.world==2?5:0);p.rest=1;p.x=rocks[i].x;p.y=rocks[i].y;
+      if(i>p.top){
+        p.top=i;s.grabs++;
+        const got=(s.world==2?(rocks[i].gold?100:20):(rocks[i].gold?50:5))+(GL[s.use][4]||0);
+        stones+=got;p.fx={x:p.x,y:p.y,t:performance.now(),n:got};
+        save();
+      }
+    }
+  }
+  cam+=(Math.min(cam,p.y-H*.6)-cam)*Math.min(1,dt*6);
+  addRocks();draw();
+  if(p.y-cam>H+40){open('Ви зірвалися!','<button onclick="start()">Ще раз</button>');return}
+  raf=requestAnimationFrame(loop);
+}
+cv.onpointerdown=e=>{
+  if(p.on===null||p.rest>0)return;
+  const b=cv.getBoundingClientRect(),h=Math.min(190,p.y-(e.clientY-b.top+cam));
+  if(h<10)return;
+  const time=Math.sqrt(2*h/G);
+  p.vx=Math.max(-180,Math.min(180,e.clientX-b.left-p.x))/time;
+  p.vy=-G*time;p.from=p.on;p.on=null;
+};
+function toMenu(){cancelAnimationFrame(raf);cv.hidden=$('menu').hidden=true;$('panel').hidden=true;document.querySelector('.ui').hidden=false}
+$('menu').onclick=toMenu;
+$('play').onclick=start;
+save();
+$('back').onclick=()=>{if(!cv.hidden)toMenu();else $('panel').hidden=true};
+</script>
+</body>
+</html>
